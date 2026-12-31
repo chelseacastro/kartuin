@@ -64,5 +64,6 @@ public/
 
 ## Notes
 
+- Estimated returns respect each card's monthly cashback cap where the data has one (HSBC, UOB, DBS). The DBS cap (IDR 300,000) is an estimate; check it with the bank.
 - Cashback rates, caps, and requirements shown for each card are illustrative, built for this demo rather than pulled from live bank data — don't use this as financial advice for a real card application.
 - `.env.local` is gitignored; never commit your API key.

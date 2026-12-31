@@ -10,6 +10,7 @@ interface RecommendedCard {
   id: string;
   name: string;
   minimum_spend: number;
+  monthly_cap?: number | null;
   eligible_categories: string[];
   key_requirement?: string;
 }
@@ -17,6 +18,8 @@ interface RecommendedCard {
 interface CashbackCalculationResult {
   card: RecommendedCard;
   totalCashback: number;
+  uncappedCashback?: number;
+  capReached?: boolean;
 }
 
 // Indonesian Rupiah Formatting Helper
@@ -70,7 +73,7 @@ function generateMockRecommendation(
     caveat = `You'll need to sustain a monthly spend of **${formatIDR(card.minimum_spend)}** to activate the cashback benefits.`;
   } else if (isBri) {
     description = `**BRI Easy Card** is a great, beginner-friendly starting point. It fits light spending habits perfectly, rewarding grocery and fuel fills automatically without any minimum monthly spend pressure.`;
-    caveat = `Keep in mind the card has a very low cashback rate and a modest monthly cap, meaning it is best for smaller transaction sizes.`;
+    caveat = `Keep in mind the card has a very low cashback rate, meaning it is best for smaller transaction sizes.`;
   } else {
     description = `**${card.name}** is your strongest match. Its reward categories directly match your high expenses in ${card.eligible_categories.join(' and ')}, offering a solid return relative to other credit portfolios.`;
     caveat = `Be mindful of its active qualifier: ${card.key_requirement || 'maintain minimum monthly spend'}.`;
@@ -155,6 +158,7 @@ Important:
 - ONLY recommend cards explicitly provided in the recommendation data
 - NEVER invent card names, issuers, benefits, or cashback mechanics
 - Base the explanation strictly on the provided card fields
+- If capReached is true, say in the caveat that this spending already hits the card's monthly cashback cap
 
 Preferred style example:
 

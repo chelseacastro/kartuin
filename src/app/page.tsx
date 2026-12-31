@@ -13,6 +13,8 @@ interface CardDef {
   cashback_rate: number;
   complexity_level: 'low' | 'medium' | 'high';
   minimum_spend: number;
+  /** Most cashback the card pays per month, in IDR. null = no cap in our data. */
+  monthly_cap: number | null;
   key_requirement: string;
   eligible_categories: string[];
   weaknesses: string[];
@@ -23,7 +25,7 @@ const CARDS: CardDef[] = [
   {
     id: 'hsbc_live_plus', name: 'HSBC Live+ Card', issuer: 'HSBC',
     image: '/cards/hsbc-live+.png',
-    cashback_rate: 0.08, complexity_level: 'medium', minimum_spend: 2000000,
+    cashback_rate: 0.08, complexity_level: 'medium', minimum_spend: 2000000, monthly_cap: 400000,
     key_requirement: 'Min spend IDR 2,000,000/month via app',
     eligible_categories: ['dining', 'online_shopping', 'streaming'],
     weaknesses: ['Cashback capped at IDR 400.000/month', 'Requires HSBC mobile activation'],
@@ -32,7 +34,7 @@ const CARDS: CardDef[] = [
   {
     id: 'uob_tmrw', name: 'UOB TMRW Card', issuer: 'UOB',
     image: '/cards/uob-tmrw.png',
-    cashback_rate: 0.06, complexity_level: 'low', minimum_spend: 1000000,
+    cashback_rate: 0.06, complexity_level: 'low', minimum_spend: 1000000, monthly_cap: 300000,
     key_requirement: 'Use TMRW app for transactions',
     eligible_categories: ['dining', 'online_shopping', 'fashion', 'streaming'],
     weaknesses: ['Only valid for TMRW app-linked purchases', 'Cap IDR 300k/month'],
@@ -41,16 +43,16 @@ const CARDS: CardDef[] = [
   {
     id: 'dbs_live_fresh', name: 'DBS Live Fresh Card', issuer: 'DBS',
     image: '/cards/dbs-live-fresh.png',
-    cashback_rate: 0.05, complexity_level: 'low', minimum_spend: 1500000,
+    cashback_rate: 0.05, complexity_level: 'low', minimum_spend: 1500000, monthly_cap: 300000,
     key_requirement: 'Contactless or online spend only',
     eligible_categories: ['online_shopping', 'dining', 'groceries'],
-    weaknesses: ['Physical POS transactions excluded', 'Lower cap than HSBC'],
+    weaknesses: ['Physical POS transactions excluded', 'Cap IDR 300k/month'],
     meetsPreferences: ['quick win', 'balanced', 'max rewards'],
   },
   {
     id: 'permata_shopcard', name: 'Permata ShopCard', issuer: 'Permata',
     image: '/cards/permata-shopcard.png',
-    cashback_rate: 0.05, complexity_level: 'medium', minimum_spend: 3000000,
+    cashback_rate: 0.05, complexity_level: 'medium', minimum_spend: 3000000, monthly_cap: null,
     key_requirement: 'Min IDR 3,000,000 spend at partner merchants',
     eligible_categories: ['online_shopping', 'fashion', 'groceries'],
     weaknesses: ['High min spend threshold', 'Limited merchant partners'],
@@ -59,7 +61,7 @@ const CARDS: CardDef[] = [
   {
     id: 'ocbc_nyala', name: 'OCBC Nyala Card', issuer: 'OCBC',
     image: '/cards/ocbc-nyala.png',
-    cashback_rate: 0.03, complexity_level: 'low', minimum_spend: 500000,
+    cashback_rate: 0.03, complexity_level: 'low', minimum_spend: 500000, monthly_cap: null,
     key_requirement: 'Link to Nyala savings account',
     eligible_categories: ['general', 'groceries', 'fuel'],
     weaknesses: ['Low cashback rate vs competitors', 'Account linking required'],
@@ -68,7 +70,7 @@ const CARDS: CardDef[] = [
   {
     id: 'bri_easy_card', name: 'BRI Easy Card', issuer: 'BRI',
     image: '/cards/bri-easy.png',
-    cashback_rate: 0.015, complexity_level: 'low', minimum_spend: 0,
+    cashback_rate: 0.015, complexity_level: 'low', minimum_spend: 0, monthly_cap: null,
     key_requirement: 'No minimum spend required',
     eligible_categories: ['general', 'groceries', 'fuel', 'healthcare'],
     weaknesses: ['Very low cashback rate', 'No category boosts available'],
@@ -154,6 +156,9 @@ function parseMarkdown(text: string) {
 interface RecommendationResult {
   card: CardDef;
   totalCashback: number;
+  /** Cashback before the monthly cap, so the UI can show what the cap takes away. */
+  uncappedCashback: number;
+  capReached: boolean;
   categoryBreakdown: Record<string, number>;
   minimumSpendMet: boolean;
   meetsPreference: boolean;
@@ -168,17 +173,23 @@ function getCardRecommendations(
   return cards
     .map(card => {
       const breakdown: Record<string, number> = {};
-      let cashback = 0;
+      let uncappedCashback = 0;
       for (const cat of CATS) {
         const spend = spending[cat] || 0;
         const eligible = card.eligible_categories.includes(cat) || card.eligible_categories.includes('general');
         breakdown[cat] = eligible ? spend * card.cashback_rate : 0;
-        cashback += breakdown[cat];
+        uncappedCashback += breakdown[cat];
       }
       const minimumSpendMet = totalSpend >= card.minimum_spend;
-      if (!minimumSpendMet) cashback = 0;
+      if (!minimumSpendMet) uncappedCashback = 0;
+      const capReached = card.monthly_cap !== null && uncappedCashback > card.monthly_cap;
+      const cashback = capReached ? card.monthly_cap! : uncappedCashback;
+      // Scale the categories down too, so they still add up to the total shown.
+      const rawTotal = Object.values(breakdown).reduce((sum, v) => sum + v, 0);
+      const scale = rawTotal > 0 ? cashback / rawTotal : 0;
+      for (const cat of CATS) breakdown[cat] *= scale;
       const meetsPreference = card.meetsPreferences.includes(preference);
-      return { card, totalCashback: cashback, categoryBreakdown: breakdown, minimumSpendMet, meetsPreference };
+      return { card, totalCashback: cashback, uncappedCashback, capReached, categoryBreakdown: breakdown, minimumSpendMet, meetsPreference };
     })
     .sort((a, b) => b.totalCashback - a.totalCashback);
 }
@@ -429,6 +440,11 @@ export default function Kartuin() {
                           <AlertTriangle className="h-3 w-3 mt-0.5 flex-shrink-0" />
                           <span>Caveat: {result.card.weaknesses[0]}</span>
                         </div>
+                        {result.capReached && (
+                          <div className="text-[11px] text-amber-600 dark:text-amber-400 font-semibold">
+                            Monthly cap reached: {formatIDR(result.uncappedCashback)} earned, only {formatIDR(result.totalCashback)} paid out.
+                          </div>
+                        )}
                       </div>
 
                       {/* RIGHT */}
