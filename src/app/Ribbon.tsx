@@ -31,6 +31,7 @@ export default function Ribbon({ id, place = '' }: { id: string; place?: string 
           return (
             <path
               key={i}
+              style={{ animationDelay: `${i * 70}ms` }}
               opacity={(0.55 + 0.45 * Math.abs(Math.sin(i * 1.7))).toFixed(2)}
               d={`M0 ${f(66 + o * 0.9)}C50 ${f(44 + o)} 96 ${f(52 + o * 0.9)} 150 ${f(68 + o * 0.7)}S250 ${f(80 + o * 0.3)} 286 ${f(46 + o * 0.8)}S322 ${f(24 + o)} 334 ${f(26 + o)}`}
             />

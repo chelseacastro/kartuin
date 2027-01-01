@@ -1,8 +1,10 @@
-# Design: Kartuin
+# Design: kartu.in
 
 Approved by Chelsea on 2027-01-01: a boarding pass on black, with a teal button.
 
 Read as: a phone-first calculator for Indonesian card holders who hunt miles or cashback. Dials: ENERGY 2 / RHYTHM 2 / MOTION 1.
+
+Motion: on the home screen, pointing at Miles or Cashback grows the card slightly and its ribbon waves, to show it can be chosen. Keyboard focus and a press on a phone do the same. Off when the device asks for less motion.
 
 | Choice | Reason |
 |---|---|

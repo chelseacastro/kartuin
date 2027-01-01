@@ -6,7 +6,7 @@ export default function Loading() {
   return (
     <main className={`${styles.page} ${bricolage.className}`}>
       <div className={styles.loading} role="status">
-        <b>Kartuin</b>
+        <b>kartu.in</b>
         <Ribbon id="bca" place="loading-" />
         <p>Getting today&apos;s rates</p>
       </div>

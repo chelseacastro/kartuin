@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Kartuin",
+  title: "kartu.in",
   description: "Find the card that actually fits.",
 };
 

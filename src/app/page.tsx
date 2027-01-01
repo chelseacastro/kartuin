@@ -4,7 +4,7 @@ import { bricolage } from './font';
 import Kartuin from './Kartuin';
 
 export const metadata: Metadata = {
-  title: 'Kartuin: miles or cashback, which card pays you more?',
+  title: 'kartu.in: miles or cashback, which card pays you more?',
   description: 'See the miles or cashback an Indonesian credit card gives you for what you spend each month.',
 };
 

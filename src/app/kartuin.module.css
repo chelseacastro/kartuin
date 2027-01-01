@@ -26,6 +26,22 @@ button.brand { cursor: pointer; }
 .hunts b + span { text-wrap: balance; font-size: 16px; color: var(--quiet); }
 .huntArt { display: block; margin: 0 -20px 16px; padding: 12px 0 8px; background: #1b1e22; }
 
+/* The ribbon waves while its card is pointed at, focused or pressed. Paused, not removed, so it never jumps back. */
+.hunts button { transition: transform .3s ease-out, box-shadow .3s ease-out; }
+.hunts .ribbon { overflow: visible; }
+.hunts path { transform-box: view-box; transform-origin: center; animation: wave 2.4s ease-in-out infinite paused; }
+.hunts button:is(:focus-visible, :active) { transform: scale(1.035) rotate(-1deg); box-shadow: 0 0 44px rgba(255, 122, 92, .24); }
+.hunts button:is(:focus-visible, :active) path { animation-play-state: running; }
+@media (hover: hover) {
+  .hunts button:hover { transform: scale(1.035) rotate(-1deg); box-shadow: 0 0 44px rgba(255, 122, 92, .24); }
+  .hunts button:hover path { animation-play-state: running; }
+}
+@keyframes wave { 25% { transform: translateY(-4px) skewY(3deg); } 75% { transform: translateY(4px) skewY(-3deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .hunts button, .hunts button:is(:hover, :focus-visible, :active) { transition: none; transform: none; }
+  .hunts path { animation: none; }
+}
+
 /* Spending */
 .question { margin-top: 20px; padding: 0 6px; font-size: 32px; font-weight: 700; line-height: 1.12; text-wrap: balance; }
 .lead { margin-top: 10px; padding: 0 6px; font-size: 17px; color: #d9d4c6; }

@@ -29,7 +29,7 @@ export default function Kartuin({ today }: { today: string }) {
   const [chosen, setChosen] = useState<string[]>([]);
   const main = useRef<HTMLElement>(null);
 
-  // Each step is a browser history entry, so the phone's back button goes back one step and not out of Kartuin.
+  // Each step is a browser history entry, so the phone's back button goes back one step and not out of the site.
   useEffect(() => {
     const onBack = (e: PopStateEvent) => setStep(e.state?.step ?? 'home');
     window.addEventListener('popstate', onBack);
@@ -81,7 +81,7 @@ export default function Kartuin({ today }: { today: string }) {
 function Home({ onPick }: { onPick: (hunt: Hunt) => void }) {
   return (
     <div className={styles.home}>
-      <p className={styles.brand}>Kartuin</p>
+      <p className={styles.brand}>kartu.in</p>
       <h1>Hello! What are you hunting?</h1>
       <div className={styles.hunts}>
         <button onClick={() => onPick('miles')}>

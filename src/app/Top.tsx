@@ -4,7 +4,7 @@ import styles from './kartuin.module.css';
 export default function Top({ onHome, children }: { onHome: () => void; children?: React.ReactNode }) {
   return (
     <header className={styles.top}>
-      <button className={styles.brand} onClick={onHome} aria-label="Kartuin, back to start">Kartuin</button>
+      <button className={styles.brand} onClick={onHome} aria-label="kartu.in, back to start">kartu.in</button>
       {children}
     </header>
   );
