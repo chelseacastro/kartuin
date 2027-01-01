@@ -25,7 +25,7 @@ const START = 1_000_000;
 
 const cardsFor = (hunt: Hunt): AnyCard[] => (hunt === 'miles' ? CARDS : CASHBACK_CARDS);
 
-export default function Kartuin({ today }: { today: string }) {
+export default function Kartuin() {
   const [step, setStep] = useState<Step>('home');
   const [hunt, setHunt] = useState<Hunt>('miles');
   const [spending, setSpending] = useState<Spending>({});
@@ -74,7 +74,7 @@ export default function Kartuin({ today }: { today: string }) {
           onNext={ids => { setChosen(ids); go('ticket'); }} />
       )}
       {shown === 'ticket' && (
-        <Ticket today={today} hunt={hunt} cardIds={cards.filter(c => chosen.includes(c.id)).map(c => c.id)} spending={spending}
+        <Ticket hunt={hunt} cardIds={cards.filter(c => chosen.includes(c.id)).map(c => c.id)} spending={spending}
           onHome={() => go('home')} onChangeCards={() => go('cards')} onClear={() => { setChosen([]); go('cards'); }} onChangeSpending={() => go('spending')} />
       )}
     </main>

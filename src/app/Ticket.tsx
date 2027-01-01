@@ -15,7 +15,6 @@ import Top from './Top';
 import styles from './kartuin.module.css';
 
 interface TicketProps {
-  today: string;
   hunt: Hunt;
   cardIds: string[];
   spending: Spending;
@@ -25,7 +24,9 @@ interface TicketProps {
   onChangeSpending: () => void;
 }
 
-export default function Ticket({ today, hunt, cardIds, spending, onHome, onChangeCards, onClear, onChangeSpending }: TicketProps) {
+export default function Ticket({ hunt, cardIds, spending, onHome, onChangeCards, onClear, onChangeSpending }: TicketProps) {
+  // Rates change on fixed dates in Jakarta. Read when the ticket opens, because the page itself was built earlier.
+  const [today] = useState(() => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' }));
   const [cardId, setCardId] = useState(cardIds[0]);
   const [wantedProgram, setWantedProgram] = useState<ProgramId>('krisflyer');
   const [goalId, setGoalId] = useState('sin');

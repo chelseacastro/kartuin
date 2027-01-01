@@ -33,7 +33,8 @@ You need Node.js 22.18 or newer.
 npm install
 npm run dev     # http://localhost:3000
 npm test        # checks the miles and cashback calculations
-npm run build
+npm run build   # plain files in out/
+npm start       # serves out/ on http://localhost:3000
 ```
 
 ## Where things are
@@ -50,4 +51,4 @@ assets/                before and after pictures
 Submission/            the video sent to the competition
 ```
 
-Built with Next.js, React and TypeScript.
+Built with Next.js, React and TypeScript. The build is plain files with no server, so any static host can serve it. Today's date comes from the visitor's device, in Jakarta time.

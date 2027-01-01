@@ -203,9 +203,6 @@ button.brand { cursor: pointer; }
 .go:hover { background: #4fd0bd; }
 .go:disabled { background: var(--off); color: var(--off-text); cursor: default; }
 
-.loading { align-self: center; width: 260px; margin-top: 30vh; text-align: center; }
-.loading b { display: flex; justify-content: center; align-items: center; gap: 10px; font-size: 30px; }
-.loading p { margin-top: 8px; color: var(--lead); }
 
 /* The phone layout on every screen, only further from the top on a big one. */
 @media (min-width: 700px) { .page { padding-top: 48px; } }
