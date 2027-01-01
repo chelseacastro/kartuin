@@ -82,11 +82,16 @@ export const CASHBACK_CARDS: CashbackCard[] = [
     catch: { title: 'Needs four small tasks a month', detail: 'Pay two bills or top-ups, and make two QR payments in the TMRW app.' },
     notes: [
       'We assume you finish the tasks and choose the three categories you spend most on.',
+      'The tasks you do this month unlock the 6% for next month.',
+      'Without the tasks, restaurants, supermarkets and transport earn 1%.',
       'Less than Rp50,000 in a month is not paid out.',
       'Instalments, insurance and routine bills earn nothing.',
     ],
     link: { label: 'See this card at UOB', url: 'https://www.uob.co.id/personal/tmrw/product/credit-card.page' },
-    sources: [{ label: 'UOB TMRW card page', url: 'https://www.uob.co.id/personal/tmrw/product/credit-card.page' }],
+    sources: [
+      { label: 'UOB TMRW card page', url: 'https://www.uob.co.id/personal/tmrw/product/credit-card.page' },
+      { label: 'UOB TMRW help page', url: 'https://www.uob.co.id/personal-en/tmrw/help/using-credit-and-debit-card.page' },
+    ],
   },
   {
     id: 'dbs-live-fresh',

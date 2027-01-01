@@ -112,7 +112,7 @@ function milesView(
       <MilesFront card={card} result={result} rows={rows} programId={programId} goal={goal}
         onProgram={onProgram} onGoal={onGoal} onChangeSpending={onChangeSpending} />
     ),
-    back: <MilesBack card={card} result={result} programId={programId} />,
+    back: <MilesBack card={card} programId={programId} />,
   };
 }
 
@@ -134,7 +134,7 @@ function Breakdown({ rows, show, onChangeSpending }: { rows: Row[]; show: (n: nu
         <tbody>
           {rows.map(r => (
             <tr key={r.type}>
-              <th scope="row">{SPENDING[r.type]}<small>{million(r.spent)}</small></th>
+              <th scope="row">{SPENDING[r.type]}<small>{million(r.spent)}{r.counted !== undefined && `, only ${million(r.counted)} counts`}</small></th>
               <td data-nothing={r.earned <= 0}>{r.earned > 0 ? show(r.earned) : 'Nothing'}</td>
             </tr>
           ))}
@@ -161,6 +161,8 @@ function MilesFront({ card, result, rows, programId, goal, onProgram, onGoal, on
   const program = PROGRAMS[programId];
   const programIds = Object.keys(card.swaps) as ProgramId[];
   const swap = card.swaps[programId]!;
+  const smallest = ((swap.minPoints ?? 0) * swap.miles) / swap.points;
+  const step = ((swap.stepPoints ?? 0) * swap.miles) / swap.points;
   const spent = rows.reduce((sum, r) => sum + r.spent, 0);
 
   // Up to three years is counted in months, longer in half years, so the bars stay countable.
@@ -183,7 +185,7 @@ function MilesFront({ card, result, rows, programId, goal, onProgram, onGoal, on
         <p className={styles.spend}>Spend {million(spent)} a month, get</p>
         <p className={styles.number}><b>{whole(result.miles)}</b><span>{program.unit} a month</span></p>
         <Breakdown rows={rows} show={whole} onChangeSpending={onChangeSpending} />
-        {result.bonusPoints > 0 && <p>Includes a monthly bonus of {result.bonusPoints.toLocaleString('en-US')} points.</p>}
+        {result.bonusPoints > 0 && <p>Includes a monthly bonus of {result.bonusPoints.toLocaleString('en-US')} {card.pointName}.</p>}
         {programIds.length > 1 && (
           <fieldset className={styles.programs}>
             <legend>Swap points to</legend>
@@ -226,9 +228,10 @@ function MilesFront({ card, result, rows, programId, goal, onProgram, onGoal, on
         <p className={styles.proof}>
           Costs {goal.miles.toLocaleString('en-US')} {program.unit} ({program.goalNote}).
           {result.expiresFirst &&
-            ` You need ${swap.minPoints!.toLocaleString('en-US')} points within ${card.expiryMonths} months to swap at all.`}
-          {!result.expiresFirst && result.firstSwapMiles !== null &&
-            ` The smallest swap makes ${result.firstSwapMiles.toLocaleString('en-US')}, so you wait for that.`}
+            ` You need ${swap.minPoints!.toLocaleString('en-US')} ${card.pointName} within ${card.expiryMonths} months to swap at all.`}
+          {!result.expiresFirst && result.swapMiles !== null && (result.swapMiles === smallest
+            ? ` The smallest swap makes ${smallest.toLocaleString('en-US')}, so you wait for that.`
+            : ` You can only swap ${step.toLocaleString('en-US')} at a time, so you wait for ${result.swapMiles.toLocaleString('en-US')}.`)}
         </p>
       </div>
     </>
@@ -273,7 +276,7 @@ function rateText(s: SpendType, pointName: string) {
   return `${s.points} ${unit} per Rp${s.per.toLocaleString('en-US')}`;
 }
 
-function MilesBack({ card, result, programId }: { card: Card; result: Result; programId: ProgramId }) {
+function MilesBack({ card, programId }: { card: Card; programId: ProgramId }) {
   const program = PROGRAMS[programId];
   const swap = card.swaps[programId]!;
   const rates = card.spend.map(s => ({ label: s.label, rate: rateText(s, card.pointName) }));
@@ -283,7 +286,9 @@ function MilesBack({ card, result, programId }: { card: Card; result: Result; pr
       rate: `${swap.points.toLocaleString('en-US')} points make ${swap.miles.toLocaleString('en-US')} ${swap.miles === 1 ? 'mile' : 'miles'}`,
     });
   }
-  if (result.bonusPoints > 0) rates.push({ label: 'Monthly bonus', rate: `${result.bonusPoints.toLocaleString('en-US')} points` });
+  for (const b of card.bonus ?? []) {
+    rates.push({ label: `Bonus ${b.over ? 'above' : 'from'} ${million(b.minSpend)} a month`, rate: `${b.points.toLocaleString('en-US')} ${card.pointName}` });
+  }
   const notes = [
     ...card.notes,
     'Banks round down on each payment, so you may get slightly less.',

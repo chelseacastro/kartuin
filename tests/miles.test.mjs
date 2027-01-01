@@ -21,6 +21,15 @@ test('BCA: the old rate disappears on the day of the change', () => {
 });
 test('BCA Infinite: Rp10 million is 714 miles', () =>
   assert.equal(Math.floor(run('bca-infinite', { everyday: 10 * M }, 'krisflyer').miles), 714));
+test('BCA: the extra miles start at Rp20 million, and Infinite doubles them at Rp50 million', () => {
+  const bonus = (id, n) => run(id, { everyday: n * M }, 'krisflyer').bonusPoints;
+  assert.deepEqual([19.9, 20, 50].map(n => bonus('bca-signature', n)), [0, 1000, 1000]);
+  assert.deepEqual([19.9, 20, 49.9, 50].map(n => bonus('bca-infinite', n)), [0, 1000, 1000, 2000]);
+  // The bonus is in the old number too, so the two can be compared.
+  const r = run('bca-infinite', { everyday: 54 * M }, 'krisflyer');
+  assert.equal(r.milesBeforeChange, 7000);
+  assert.equal(sorted('bca-signature', { bills: M }, 'krisflyer').rows[0].earned, 0);
+});
 test('Maybank: three points online, then a third of the value past 200,000 points a year', () => {
   assert.equal(run('maybank-platinum', { everyday: 2 * M, boosted: 2 * M }, 'krisflyer').miles, 400);
   const r = run('maybank-platinum', { boosted: 200 * M }, 'krisflyer');
@@ -28,7 +37,7 @@ test('Maybank: three points online, then a third of the value past 200,000 point
 });
 test('Maybank: the 20,000 point minimum decides the wait for Singapore', () => {
   const r = run('maybank-platinum', { boosted: 12 * M }, 'krisflyer');
-  assert.equal(r.firstSwapMiles, 20000);
+  assert.equal(r.swapMiles, 20000);
   assert.equal(r.months, 12);
 });
 test('Points that expire before the smallest swap never become a flight', () => {
@@ -37,14 +46,34 @@ test('Points that expire before the smallest swap never become a flight', () => 
   assert.equal(slow.months, null);
   assert.equal(run('bca-signature', { everyday: 0.5 * M }, 'krisflyer').expiresFirst, false);
 });
-test('Mandiri Prioritas: 5 points a KrisFlyer mile, 3 a GarudaMile', () => {
-  assert.equal(run('mandiri-prioritas', { everyday: 10 * M }, 'krisflyer').miles, 300);
-  assert.equal(run('mandiri-prioritas', { everyday: 10 * M }, 'garuda').miles, 500);
-  assert.equal(run('mandiri-prioritas', { low: 10 * M }, 'krisflyer').miles, 20);
+test('Mandiri Prioritas: a point a mile up to 25,000 a month, then a third, and 10,000 to swap', () => {
+  const r = run('mandiri-prioritas', { everyday: 10 * M }, 'krisflyer');
+  assert.deepEqual([r.miles, r.swapMiles, r.months], [1500, 10000, 7]);
+  assert.equal(run('mandiri-prioritas', { everyday: 10 * M }, 'garuda').miles, 1500);
+  assert.equal(run('mandiri-prioritas', { low: 10 * M }, 'krisflyer').miles, 100);
+  assert.ok(Math.abs(run('mandiri-prioritas', { everyday: 200 * M }, 'krisflyer').miles - (25000 + 5000 / 3)) < 1e-6);
 });
-test('Bonvoy: bonus starts exactly at Rp30 million', () => {
-  assert.equal(run('mandiri-bonvoy', { everyday: 29.5 * M }, 'bonvoy').miles, 4425);
-  assert.equal(run('mandiri-bonvoy', { everyday: 30 * M }, 'bonvoy').miles, 7000);
+test('Mandiri Prioritas: points last two years, so slow spenders never reach 10,000', () => {
+  assert.equal(run('mandiri-prioritas', { everyday: 2.7 * M }, 'krisflyer').expiresFirst, true);
+  assert.equal(run('mandiri-prioritas', { everyday: 2.8 * M }, 'krisflyer').expiresFirst, false);
+});
+test('Bonvoy: the bonus needs more than Rp30 million, and transport, fuel and bills earn nothing', () => {
+  assert.equal(run('mandiri-bonvoy', { everyday: 30 * M }, 'bonvoy').miles, 4500);
+  assert.equal(run('mandiri-bonvoy', { everyday: 31 * M }, 'bonvoy').miles, 7150);
+  assert.deepEqual(sorted('mandiri-bonvoy', { transport: M, fuel: M, bills: M }, 'bonvoy').amounts, {});
+});
+test('UOB swaps 5,000 miles at a time, within two years', () => {
+  const r = run('uob-privimiles', { everyday: 10 * M }, 'krisflyer');
+  assert.deepEqual([r.swapMiles, r.months], [10000, 12]);
+  assert.equal(run('uob-privimiles', { everyday: 2.4 * M }, 'krisflyer').expiresFirst, true);
+  assert.equal(run('uob-privimiles', { everyday: 2.5 * M }, 'krisflyer').expiresFirst, false);
+});
+test('Spending above a monthly limit earns nothing extra', () => {
+  const fuel = n => sorted('uob-privimiles', { fuel: n * M }, 'krisflyer').rows[0];
+  assert.equal(fuel(10).counted, undefined);
+  assert.equal(fuel(15).counted, 10 * M);
+  assert.equal(fuel(15).earned, fuel(10).earned);
+  assert.deepEqual(sorted('maybank-platinum', { bills: 30 * M }, 'krisflyer').amounts, { everyday: 10 * M });
 });
 test('UOB and CIMB', () => {
   assert.equal(run('uob-privimiles', { everyday: 12 * M, nearby: 4.5 * M, overseas: 7.5 * M }, 'krisflyer').miles, 3000);

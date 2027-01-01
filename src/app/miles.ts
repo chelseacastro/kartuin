@@ -22,6 +22,8 @@ export interface Swap {
   miles: number;
   /** Smallest swap the bank allows, in card points. */
   minPoints?: number;
+  /** Swaps only come in multiples of this many card points. */
+  stepPoints?: number;
   /** Above this many card points a year, each point is worth `factor` as much. */
   yearCap?: { points: number; factor: number };
 }
@@ -38,9 +40,12 @@ export interface Card {
   spend: SpendType[];
   /** Which row of `spend` a spending type falls in. Left out means "everyday", null means it earns nothing. */
   where?: Partial<Record<Category, SpendId | null>>;
+  /** Most spending of one type that earns in a month, in rupiah. */
+  spendCap?: Partial<Record<Category, number>>;
   /** A rate change the bank has announced. `oldPer` replaces `per` until `from` (YYYY-MM-DD). */
   change?: { from: string; fromText: string; oldPer: number };
-  bonus?: { minSpend: number; points: number };
+  /** Extra points a month, lowest level first. Only the highest level reached is paid. `over` means exactly `minSpend` is not enough. */
+  bonus?: { minSpend: number; points: number; over?: boolean }[];
   /** Under this monthly total, every rate is multiplied by `factor`. */
   lowSpend?: { below: number; factor: number };
   /** Months until card points expire. Left out when the bank's page doesn't say. */
@@ -134,8 +139,10 @@ const BCA_NOTICE: Source = {
   label: 'BCA notice, 17 November 2026',
   url: 'https://www.bca.co.id/id/informasi/news-and-features/2026/11/16/13/15/penyesuaian-earning-rate-kartu-kredit-bca-singapore-airlines',
 };
+const BCA_RULES: Source = { label: 'BCA reward rules', url: 'https://www.bca.co.id/id/Individu/produk/Reward-BCA' };
 const BCA_NOTES = [
-  'BCA also gives a bonus of up to 2,000 miles. Its notice does not say how to earn it, so it is not counted here.',
+  'The monthly bonus is counted here. BCA does not say which spending counts towards it, so we leave bills out.',
+  'Electricity, water, gas, tax, BPJS, donations and cash advances earn nothing.',
 ];
 
 const CIMB_NOTES = [
@@ -149,22 +156,26 @@ export const CARDS: Card[] = [
     name: 'BCA KrisFlyer Signature',
     pointName: 'miles',
     spend: [{ id: 'everyday', label: 'Card spending', points: 1, per: 17500 }],
+    where: { bills: null },
+    bonus: [{ minSpend: 20000000, points: 1000 }],
     change: { from: '2027-01-05', fromText: '5 January', oldPer: 13500 },
     swaps: { krisflyer: { points: 1, miles: 1 } },
     catch: { title: 'Pays less since 5 January', detail: 'A mile used to cost Rp13,500. Now it costs Rp17,500.' },
     notes: BCA_NOTES,
-    sources: [BCA_NOTICE, { label: 'BCA card page', url: 'https://www.bca.co.id/id/individu/produk/Kartu-Kredit/Sq-Visa-Signature' }],
+    sources: [BCA_NOTICE, { label: 'BCA card page', url: 'https://www.bca.co.id/id/individu/produk/Kartu-Kredit/Sq-Visa-Signature' }, BCA_RULES],
   },
   {
     id: 'bca-infinite',
     name: 'BCA KrisFlyer Infinite',
     pointName: 'miles',
     spend: [{ id: 'everyday', label: 'Card spending', points: 1, per: 14000 }],
+    where: { bills: null },
+    bonus: [{ minSpend: 20000000, points: 1000 }, { minSpend: 50000000, points: 2000 }],
     change: { from: '2027-01-05', fromText: '5 January', oldPer: 10800 },
     swaps: { krisflyer: { points: 1, miles: 1 } },
     catch: { title: 'Pays less since 5 January', detail: 'A mile used to cost Rp10,800. Now it costs Rp14,000.' },
     notes: BCA_NOTES,
-    sources: [BCA_NOTICE, { label: 'BCA card page', url: 'https://www.bca.co.id/id/individu/produk/Kartu-Kredit/Sq-Visa-infinite' }],
+    sources: [BCA_NOTICE, { label: 'BCA card page', url: 'https://www.bca.co.id/id/individu/produk/Kartu-Kredit/Sq-Visa-infinite' }, BCA_RULES],
   },
   {
     id: 'maybank-platinum',
@@ -176,6 +187,7 @@ export const CARDS: Card[] = [
       { id: 'boosted', label: 'Online, restaurants and supermarkets', points: 3, per: 20000 },
     ],
     where: { groceries: 'boosted', dining: 'boosted', online: 'boosted', subscriptions: 'boosted' },
+    spendCap: { bills: 10000000 },
     swaps: {
       krisflyer: { points: 1, miles: 1, minPoints: 20000, yearCap: { points: 200000, factor: 1 / 3 } },
       garuda: { points: 1, miles: 1, minPoints: 20000, yearCap: { points: 200000, factor: 1 / 3 } },
@@ -183,7 +195,7 @@ export const CARDS: Card[] = [
     catch: { title: 'Paying by QR earns nothing', detail: "Tax, customs and BPJS don't count either." },
     notes: [
       'After 200,000 points a year to one airline, three points make one mile.',
-      'Electricity and water count up to Rp10 million.',
+      'Electricity and water count up to Rp10 million a month. We use that limit for all bills.',
       'Points expire after 12 months.',
       'Each swap costs Rp20,000.',
       'On your birthday the card earns 10 points per Rp20,000. That is not counted here.',
@@ -195,6 +207,7 @@ export const CARDS: Card[] = [
     id: 'mandiri-prioritas',
     name: 'Mandiri Prioritas',
     pointName: "Livin'poin",
+    expiryMonths: 24,
     spend: [
       { id: 'everyday', label: 'Everyday spending', points: 3, per: 20000 },
       { id: 'overseas', label: 'Overseas', points: 4, per: 20000 },
@@ -202,18 +215,24 @@ export const CARDS: Card[] = [
     ],
     where: { fuel: 'low', transport: 'low', bills: null, nearby: 'overseas', overseas: 'overseas' },
     swaps: {
-      krisflyer: { points: 5, miles: 1, minPoints: 25000 },
-      garuda: { points: 3, miles: 1, minPoints: 15000 },
+      // The bank's limit is 25,000 points a month.
+      krisflyer: { points: 1, miles: 1, minPoints: 10000, stepPoints: 1000, yearCap: { points: 300000, factor: 1 / 3 } },
+      garuda: { points: 1, miles: 1, minPoints: 10000, stepPoints: 1000, yearCap: { points: 300000, factor: 1 / 3 } },
     },
-    catch: { title: 'Transport and fuel pay far less', detail: "So do school, insurance and QR in the Livin' app." },
+    catch: { title: "Swap on Mandiri's card website", detail: "The Livin' app takes five points for a KrisFlyer mile. The website takes one." },
     notes: [
+      'One point makes one mile for the first 25,000 points a month, across all airlines. After that, three points make one mile.',
+      'Points expire after two years.',
+      "Transport, fuel, school, insurance and QR in the Livin' app pay far less.",
       'Electricity, tax, donations and instalments earn nothing.',
       'Airline tickets might count as transport, which earns less. Mandiri does not say.',
     ],
     sources: [
       { label: "Mandiri Livin'poin page", url: 'https://www.mandirikartukredit.com/livinpoin' },
-      { label: 'KrisFlyer swap, until 31 July 2028', url: 'https://www.bankmandiri.co.id/livinpoin-krisflyer' },
-      { label: 'GarudaMiles swap, until 31 December 2027', url: 'https://www.bankmandiri.co.id/livinpoin-garuda' },
+      { label: 'KrisFlyer swap on the card website', url: 'https://www.mandirikartukredit.com/livinpoin/redeem/krisflyer' },
+      { label: 'GarudaMiles swap on the card website', url: 'https://www.mandirikartukredit.com/livinpoin/redeem/garudamiles' },
+      { label: "KrisFlyer swap in the Livin' app", url: 'https://www.bankmandiri.co.id/livinpoin-krisflyer' },
+      { label: 'How long points last', url: 'https://www.bankmandiri.co.id/loyalty-reward-livin-poin' },
     ],
   },
   {
@@ -224,27 +243,47 @@ export const CARDS: Card[] = [
       { id: 'everyday', label: 'Everyday spending', points: 3, per: 20000 },
       { id: 'boosted', label: 'Marriott hotels, flights and overseas', points: 5, per: 20000 },
     ],
-    bonus: { minSpend: 30000000, points: 2500 },
-    where: { flights: 'boosted', nearby: 'boosted', overseas: 'boosted' },
+    bonus: [{ minSpend: 30000000, points: 2500, over: true }],
+    where: { fuel: null, transport: null, bills: null, flights: 'boosted', nearby: 'boosted', overseas: 'boosted' },
     swaps: { bonvoy: { points: 1, miles: 1 } },
-    catch: { title: 'The bonus starts at Rp30 million', detail: 'Spend less in a billing month and you miss the extra 2,500 points.' },
-    notes: ['Spend Rp30 million in one billing month and Mandiri adds 2,500 points. That is counted here.'],
-    sources: [{ label: 'Mandiri card page', url: 'https://www.mandirikartukredit.com/produk/mandiri-marriott-bonvoy-card' }],
+    catch: { title: 'Transport, fuel and bills earn nothing', detail: 'School, insurance, tax and paying by QR are out too.' },
+    notes: [
+      'Spend more than Rp30 million in one billing month and Mandiri adds 2,500 points. That is counted here.',
+      'Only spending on the main card counts towards that bonus.',
+      'Donations, property and instalments earn nothing.',
+    ],
+    sources: [
+      { label: 'Mandiri card page', url: 'https://www.mandirikartukredit.com/produk/mandiri-marriott-bonvoy-card' },
+      { label: 'Mandiri terms, 13 February 2026', url: 'https://www.mandirikartukredit.com/artikel/syarat-dan-ketentuan-marriott-bonvoy-mandiri-kartu-kredit' },
+    ],
   },
   {
     id: 'uob-privimiles',
     name: 'UOB PRIVIMiles',
     pointName: 'miles',
+    expiryMonths: 24,
     spend: [
       { id: 'everyday', label: 'In rupiah', points: 1, per: 12000 },
       { id: 'nearby', label: 'Singapore, Malaysia, Thailand, Vietnam', points: 1, per: 4500 },
       { id: 'overseas', label: 'Other foreign currencies', points: 1, per: 7500 },
     ],
     where: { bills: null, nearby: 'nearby', overseas: 'overseas' },
-    swaps: { krisflyer: { points: 1, miles: 1 }, garuda: { points: 1, miles: 1 } },
+    spendCap: { fuel: 10000000 },
+    // UOB counts 12 points as one mile: 60,000 points a block, 5,000 miles.
+    swaps: {
+      krisflyer: { points: 1, miles: 1, minPoints: 5000, stepPoints: 5000 },
+      garuda: { points: 1, miles: 1, minPoints: 5000, stepPoints: 5000 },
+    },
     catch: { title: 'Bills, tax and donations earn nothing', detail: 'Electricity, water, phone bills and BPJS are out too.' },
-    notes: ['Instalments and cash withdrawals earn nothing.'],
-    sources: [{ label: 'UOB card page', url: 'https://www.uob.co.id/personal/cards/privimiles.page' }],
+    notes: [
+      'You can only swap 5,000 miles at a time, and points expire after two years.',
+      'Fuel counts up to Rp10 million a month.',
+      'Instalments and cash withdrawals earn nothing.',
+    ],
+    sources: [
+      { label: 'UOB card page', url: 'https://www.uob.co.id/personal/cards/privimiles.page' },
+      { label: 'UOB rewards page', url: 'https://www.uob.co.id/personal/cards/rewards.page' },
+    ],
   },
   {
     id: 'cimb-accor-world',
@@ -285,7 +324,7 @@ export const CARDS: Card[] = [
     expiryMonths: 36,
     spend: [{ id: 'everyday', label: 'Card spending, from Rp1.5 million a month', points: 3, per: 2500 }],
     lowSpend: { below: 1500000, factor: 1 / 3 },
-    bonus: { minSpend: 10000000, points: 8000 },
+    bonus: [{ minSpend: 10000000, points: 8000 }],
     where: { bills: null, fuel: null },
     swaps: {
       krisflyer: { points: 20, miles: 1, minPoints: 10000 },
@@ -321,8 +360,8 @@ export interface Result {
   expiresFirst: boolean;
   /** Months until the goal, or null when nothing is earned or the points expire first. */
   months: number | null;
-  /** Miles the first allowed swap gives, when that is more than the goal needs. */
-  firstSwapMiles: number | null;
+  /** Miles you have to swap, when the bank's smallest swap or its steps make that more than the goal needs. */
+  swapMiles: number | null;
 }
 
 const lowFactor = (card: Card, total: number) => (card.lowSpend && total < card.lowSpend.below ? card.lowSpend.factor : 1);
@@ -345,20 +384,24 @@ export function calculate(card: Card, amounts: Amounts, programId: ProgramId, go
   if (!swap) throw new Error(`${card.name} has no swap to ${programId}`);
   const amount = (s: SpendType) => amounts[s.id] ?? 0;
   const total = card.spend.reduce((sum, s) => sum + amount(s), 0);
-  const bonusPoints = card.bonus && total >= card.bonus.minSpend ? card.bonus.points : 0;
+  const bonusPoints = card.bonus?.findLast(b => (b.over ? total > b.minSpend : total >= b.minSpend))?.points ?? 0;
   const cardPoints = card.spend.reduce((sum, s) => sum + (amount(s) / s.per) * s.points, 0) * lowFactor(card, total) + bonusPoints;
   const miles = toMiles(cardPoints, swap);
   const changeAhead = card.change !== undefined && today < card.change.from;
-  const milesBeforeChange = changeAhead ? toMiles(total / card.change!.oldPer, swap) : null;
+  const milesBeforeChange = changeAhead ? toMiles(total / card.change!.oldPer + bonusPoints, swap) : null;
   const minMiles = swap.minPoints ? (swap.minPoints * swap.miles) / swap.points : 0;
+  const stepMiles = swap.stepPoints ? (swap.stepPoints * swap.miles) / swap.points : 0;
+  const needed = Math.max(minMiles, stepMiles ? ceil(goal.miles / stepMiles) * stepMiles : goal.miles);
   const expiresFirst = miles > 0 && !!card.expiryMonths && !!swap.minPoints && cardPoints * card.expiryMonths < swap.minPoints - 1e-6;
-  const months = miles > 0 && !expiresFirst ? ceil(Math.max(goal.miles, minMiles) / miles) : null;
-  return { total, cardPoints, bonusPoints, miles, milesBeforeChange, expiresFirst, months, firstSwapMiles: minMiles > goal.miles ? minMiles : null };
+  const months = miles > 0 && !expiresFirst ? ceil(needed / miles) : null;
+  return { total, cardPoints, bonusPoints, miles, milesBeforeChange, expiresFirst, months, swapMiles: needed > goal.miles ? needed : null };
 }
 
 export interface Row {
   type: Category;
   spent: number;
+  /** The part that earns, when a monthly limit is lower than what was spent. */
+  counted?: number;
   /** Miles or hotel points a month. 0 means this spending earns nothing. */
   earned: number;
 }
@@ -373,8 +416,9 @@ export function sortSpending(card: Card, spending: Spending, programId: ProgramI
     const id = mapped === undefined ? 'everyday' : mapped;
     const rate = card.spend.find(s => s.id === id);
     if (!rate) return { type, spent, earned: 0 };
-    amounts[rate.id] = (amounts[rate.id] ?? 0) + spent;
-    return { type, spent, earned: ((spent / rate.per) * rate.points * swap.miles) / swap.points };
+    const counted = Math.min(spent, card.spendCap?.[type] ?? Infinity);
+    amounts[rate.id] = (amounts[rate.id] ?? 0) + counted;
+    return { type, spent, counted: counted < spent ? counted : undefined, earned: ((counted / rate.per) * rate.points * swap.miles) / swap.points };
   });
   const factor = lowFactor(card, Object.values(amounts).reduce((sum, n) => sum + n, 0));
   return { amounts, rows: rows.map(row => ({ ...row, earned: row.earned * factor })) };
