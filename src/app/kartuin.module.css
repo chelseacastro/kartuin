@@ -26,8 +26,10 @@ button.brand { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   .brand .logo, .brand .logoTicket, .brand:is(:hover, :focus-visible, :active) :is(.logo, .logoTicket) { transition: none; transform: none; }
 }
-.top { display: flex; justify-content: space-between; align-items: center; padding: 0 6px; }
-.change { min-height: 44px; border-radius: 8px; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+.top { display: flex; align-items: center; gap: 12px; padding-right: 6px; }
+.back { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 13px; background: #24282d; cursor: pointer; }
+.back:hover { background: #30353b; }
+.change { margin-left: auto; min-height: 44px; border-radius: 8px; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
 
 /* Home */
 .home { width: 100%; max-width: 400px; margin: 0 auto; }

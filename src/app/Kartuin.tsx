@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import Arrow from './Arrow';
 import CardPicture from './CardPicture';
 import { CASHBACK_CARDS } from './cashback';
 import { CARDS, CHECKED } from './miles';
@@ -65,10 +66,10 @@ export default function Kartuin({ today }: { today: string }) {
     <main className={styles.page} ref={main} tabIndex={-1}>
       {shown === 'home' && <Home onPick={startHunt} />}
       {shown === 'spending' && (
-        <SpendingStep hunt={hunt} spending={spending} onChange={setSpending} ready={spent} onHome={() => go('home')} onNext={() => go('cards')} />
+        <SpendingStep hunt={hunt} spending={spending} onChange={setSpending} ready={spent} onHome={() => go('home')} onBack={() => go('home')} onNext={() => go('cards')} />
       )}
       {shown === 'cards' && (
-        <CardStep key={hunt} cards={cards} chosen={chosen} onChange={setChosen} onHome={() => go('home')}
+        <CardStep key={hunt} cards={cards} chosen={chosen} onChange={setChosen} onHome={() => go('home')} onBack={() => go('spending')}
           onNext={ids => { setChosen(ids); go('ticket'); }} />
       )}
       {shown === 'ticket' && (
@@ -107,10 +108,11 @@ interface SpendingProps {
   ready: boolean;
   onChange: (spending: Spending) => void;
   onHome: () => void;
+  onBack: () => void;
   onNext: () => void;
 }
 
-function SpendingStep({ hunt, spending, ready, onChange, onHome, onNext }: SpendingProps) {
+function SpendingStep({ hunt, spending, ready, onChange, onHome, onBack, onNext }: SpendingProps) {
   const picked = CATEGORIES.filter(c => spending[c] !== undefined);
   const total = picked.reduce((sum, c) => sum + spending[c]!, 0);
   const toggle = (c: Category) => {
@@ -121,7 +123,7 @@ function SpendingStep({ hunt, spending, ready, onChange, onHome, onNext }: Spend
   };
   return (
     <div className={styles.column}>
-      <Top onHome={onHome} />
+      <Top onHome={onHome} onBack={onBack} />
       <h1 className={styles.question}>What do you spend on?</h1>
       <p className={styles.lead}>
         {hunt === 'miles' ? 'Some spending earns three times the miles, some earns none.' : 'Cashback cards only pay well for some things.'} Tap what you pay by card.
@@ -156,23 +158,16 @@ function SpendingStep({ hunt, spending, ready, onChange, onHome, onNext }: Spend
   );
 }
 
-function Arrow({ back = false }: { back?: boolean }) {
-  return (
-    <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d={back ? 'M14 4 7 11l7 7' : 'M8 4l7 7-7 7'} />
-    </svg>
-  );
-}
-
 interface CardStepProps {
   cards: AnyCard[];
   chosen: string[];
   onChange: (ids: string[]) => void;
   onHome: () => void;
+  onBack: () => void;
   onNext: (ids: string[]) => void;
 }
 
-function CardStep({ cards, chosen, onChange, onHome, onNext }: CardStepProps) {
+function CardStep({ cards, chosen, onChange, onHome, onBack, onNext }: CardStepProps) {
   const [index, setIndex] = useState(() => Math.max(0, cards.findIndex(c => c.id === chosen[0])));
   const track = useRef<HTMLDivElement>(null);
   const add = useRef<HTMLButtonElement>(null);
@@ -206,7 +201,7 @@ function CardStep({ cards, chosen, onChange, onHome, onNext }: CardStepProps) {
   return (
     <div className={styles.pickCards}>
       <div className={styles.column}>
-        <Top onHome={onHome} />
+        <Top onHome={onHome} onBack={onBack} />
         <h1 className={styles.question}>Which cards are you considering?</h1>
         <p className={styles.lead}>Swipe through, or choose from the list.</p>
       </div>

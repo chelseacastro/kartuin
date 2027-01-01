@@ -53,7 +53,7 @@ export default function Ticket({ today, hunt, cardIds, spending, onHome, onChang
 
   return (
     <div className={styles.column}>
-      <Top onHome={onHome}>
+      <Top onHome={onHome} onBack={onChangeCards}>
         <button className={styles.change} onClick={onChangeCards}>Change cards</button>
       </Top>
 
