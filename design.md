@@ -1,0 +1,24 @@
+# Design: Kartuin
+
+Approved by Chelsea on 2027-01-01: a boarding pass on black, with a teal button.
+
+Read as: a phone-first calculator for Indonesian card holders who hunt miles or cashback. Dials: ENERGY 2 / RHYTHM 2 / MOTION 1.
+
+| Choice | Reason |
+|---|---|
+| Boarding pass | Spending turns into a trip, so the result looks like a ticket. |
+| One big number in the middle | It answers the only question people came with. |
+| Coral `#ff7a5c` | Means "watch out": the catch, and how far along you are. Never on a button. |
+| Teal `#35bfab` | Means "go": the button and links. |
+| Phone width on every screen | Asked for by Chelsea. One column, stacked, also on a computer. |
+| Near-black `#0b0c0e`, cream `#f6f1e3` | The ticket is the only bright thing on the page. |
+| Real card pictures | Asked for by Chelsea. People recognise their card at a glance. From the banks' and Accor's own pages, in `public/cards`. |
+| Ribbon behind the card on the ticket, and on the two hello tickets | Gives each bank its own colours. They are in `Ribbon.tsx`. |
+| Four steps: hello, spending, cards, ticket | One question per screen, asked for by Chelsea. The browser's back button goes back one step. |
+| Card gallery with a dropdown | Swipe like flicking through a wallet, or jump straight to a card by name. Only the middle card is bright. |
+| The ticket has a second page | Rates, small print and sources sit inside the ticket, so the front stays short. |
+| Soft glow behind the ticket | One per screen, behind the ticket or the middle card, to lift it off the black. |
+| Bricolage Grotesque | Friendly, with numbers that stay clear at a large size. |
+| Black only, no light mode | The look depends on the ticket glowing against the dark. |
+
+Words: plain, sentence case, no em dashes, no all caps. Every number has a source on the page. Things without a bank or airline page behind them are left out.

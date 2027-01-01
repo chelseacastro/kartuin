@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Kartuin | Indonesian Cashback Credit Card Calculator",
+  title: "Kartuin",
   description: "Find the card that actually fits.",
 };
 

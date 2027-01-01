@@ -1,0 +1,9 @@
+node_modules
+.next
+.git
+.env*
+chats
+_archive
+_backups
+Submission
+*.md

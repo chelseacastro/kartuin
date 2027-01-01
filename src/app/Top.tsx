@@ -1,0 +1,11 @@
+import styles from './kartuin.module.css';
+
+/** Header on every screen after the first. The name goes back to the start. */
+export default function Top({ onHome, children }: { onHome: () => void; children?: React.ReactNode }) {
+  return (
+    <header className={styles.top}>
+      <button className={styles.brand} onClick={onHome} aria-label="Kartuin, back to start">Kartuin</button>
+      {children}
+    </header>
+  );
+}

@@ -1,69 +1,39 @@
-# Kartuin 💳
+# Kartuin
 
-**Find the credit card that actually fits your spending.**
+**Hunting miles or cashback? See which Indonesian credit card gives you more.**
 
-Kartuin is an Indonesian cashback credit-card calculator. Tell it how much you spend per month across categories like dining, groceries, fuel, and online shopping, and it ranks real Indonesian cashback cards (HSBC Live+, UOB TMRW, DBS Live Fresh, Permata ShopCard, OCBC Nyala, BRI Easy Card) by how much cashback you'd actually earn — then uses Gemini to explain the top pick in plain language, including the fine print that usually gets buried (app-only transactions, minimum spend thresholds, monthly caps).
+Say what you're hunting, pick what you spend on, and swipe to the cards you're considering. Kartuin shows what each one gives you a month, the catch to watch for, and how long until a flight or a hotel stay. Turn the ticket over to see where the number comes from.
 
-> Built as a submission for **Google Juara Vibe Coding Indonesia 2026** — one of 8 projects featured in a weekly challenge.
+It started as a cashback calculator for **Google Juara Vibe Coding Indonesia 2026**, where it was one of 8 projects featured in a weekly challenge. That version is in this repository's history.
 
-## Features
+## What it covers
 
-- 🎚️ Interactive sliders for 9 spending categories, with quick presets (Casual Spender, Family Spender, Power Online Shopper)
-- 📊 Live-ranked cashback feed showing your best and worst-fit cards, with estimated monthly and annual returns
-- 🔍 A card explorer to inspect any individual card's rate, requirements, and caveats
-- ✨ "Analyze my spending" — a Gemini-powered second opinion that explains the top recommendation and its real-world catches, with a typewriter-style reveal
-- 🌗 Dark/light mode
+- **Miles and hotel points:** BCA KrisFlyer Signature and Infinite, Maybank Visa Platinum, Mandiri Prioritas, Mandiri Marriott Bonvoy, UOB PRIVIMiles, CIMB Accor World and Platinum, Danamon JCB Precious
+- **Cashback:** HSBC Live+, UOB TMRW, DBS Live Fresh, OCBC Nyala Platinum
+- KrisFlyer, GarudaMiles, Marriott Bonvoy and ALL Accor
+- Rate changes on their start date, monthly and yearly limits, minimum spending, minimum swaps and expiring points
 
-## Tech stack
+Rates were read from bank and airline pages on 1 January 2027, and each card links to its sources. Banks change their rates, so check with yours.
 
-- [Next.js](https://nextjs.org) (App Router) + React + TypeScript
-- Tailwind CSS
-- [Gemini API](https://ai.google.dev/) (`gemini-2.5-flash`) for the natural-language recommendation, with an automatic mock fallback if no API key is configured or the request fails
-
-## Getting started
+## Run it
 
 ```bash
 npm install
+npm run dev     # http://localhost:3000
+npm test        # checks the miles and cashback calculations
+npm run build
 ```
 
-Create a `.env.local` file in the project root with your own Gemini API key:
+## Where things are
 
 ```
-GEMINI_API_KEY=your_key_here
+src/app/miles.ts       miles cards: rates, sources and the calculation
+src/app/cashback.ts    cashback cards: the same
+src/app/spending.ts    the spending types
+src/app/Kartuin.tsx    the steps: hello, spending, cards
+src/app/Ticket.tsx     the result, front and back
+tests/miles.test.mjs   calculation checks
+design.md              how it should look, and why
 ```
 
-(Get a key from [Google AI Studio](https://aistudio.google.com/apikey). Without a key, the app still works — it falls back to a built-in mock recommendation instead of calling Gemini.)
-
-Then run the dev server:
-
-```bash
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000).
-
-Other scripts:
-
-```bash
-npm run build   # production build
-npm run start   # run the production build
-npm run lint    # eslint
-```
-
-## Project structure
-
-```
-src/
-  app/
-    page.tsx              # main UI: sliders, ranked card feed, explorer, Gemini modal
-    api/recommend/route.ts # Gemini-backed recommendation endpoint (with mock fallback)
-    layout.tsx, globals.css
-public/
-  cards/                  # card artwork
-```
-
-## Notes
-
-- Estimated returns respect each card's monthly cashback cap where the data has one (HSBC, UOB, DBS). The DBS cap (IDR 300,000) is an estimate; check it with the bank.
-- Cashback rates, caps, and requirements shown for each card are illustrative, built for this demo rather than pulled from live bank data — don't use this as financial advice for a real card application.
-- `.env.local` is gitignored; never commit your API key.
+Built with Next.js, React and TypeScript.
