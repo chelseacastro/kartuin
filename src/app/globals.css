@@ -3,3 +3,5 @@
 /* Everything else is in kartuin.module.css. This colours what shows when the page is pulled past its edge. */
 html { scrollbar-width: thin; scrollbar-color: #3a3f45 transparent; }
 body { background: #0b0c0e; color: #f6f1e3; }
+html[data-theme='light'] { scrollbar-color: #7f9aa8 transparent; }
+html[data-theme='light'] body { background: #cde3ee; color: #1a1b1d; }

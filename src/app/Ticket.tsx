@@ -41,9 +41,15 @@ export default function Ticket({ today, hunt, cardIds, spending, onHome, onChang
     const { program, result } = milesFor(card, spending, wantedProgram, goalId, today);
     return { id, name: card.name, earns: whole(result.miles), unit: `${program.unit} a month`, lost: result.expiresFirst };
   });
+  const links = (
+    <div className={styles.links}>
+      <button className={styles.inline} onClick={onChangeSpending}>Change my spending</button>
+      <button className={styles.inline} onClick={onChangeCards}>Change cards</button>
+    </div>
+  );
   const view = hunt === 'miles'
-    ? milesView(CARDS.find(c => c.id === cardId)!, spending, wantedProgram, goalId, today, setWantedProgram, setGoalId, onChangeSpending)
-    : cashbackView(CASHBACK_CARDS.find(c => c.id === cardId)!, spending, onChangeSpending);
+    ? milesView(CARDS.find(c => c.id === cardId)!, spending, wantedProgram, goalId, today, setWantedProgram, setGoalId, links)
+    : cashbackView(CASHBACK_CARDS.find(c => c.id === cardId)!, spending, links);
 
   const turn = () => {
     setShowWhy(!showWhy);
@@ -53,9 +59,7 @@ export default function Ticket({ today, hunt, cardIds, spending, onHome, onChang
 
   return (
     <div className={styles.column}>
-      <Top onHome={onHome} onBack={onChangeCards}>
-        <button className={styles.change} onClick={onChangeCards}>Change cards</button>
-      </Top>
+      <Top onHome={onHome} onBack={onChangeCards} />
 
       {compared.length > 0 && (
         <div className={styles.compared}>
@@ -102,7 +106,7 @@ function milesFor(card: Card, spending: Spending, wanted: ProgramId, goalId: str
 
 function milesView(
   card: Card, spending: Spending, wanted: ProgramId, goalId: string, today: string,
-  onProgram: (id: ProgramId) => void, onGoal: (id: string) => void, onChangeSpending: () => void,
+  onProgram: (id: ProgramId) => void, onGoal: (id: string) => void, links: React.ReactNode,
 ) {
   const { programId, program, goal, rows, result } = milesFor(card, spending, wanted, goalId, today);
   return {
@@ -110,23 +114,23 @@ function milesView(
     link: program.link,
     front: (
       <MilesFront card={card} result={result} rows={rows} programId={programId} goal={goal}
-        onProgram={onProgram} onGoal={onGoal} onChangeSpending={onChangeSpending} />
+        onProgram={onProgram} onGoal={onGoal} links={links} />
     ),
     back: <MilesBack card={card} programId={programId} />,
   };
 }
 
-function cashbackView(card: CashbackCard, spending: Spending, onChangeSpending: () => void) {
+function cashbackView(card: CashbackCard, spending: Spending, links: React.ReactNode) {
   const result = calculateCashback(card, spending);
   return {
     name: card.name,
     link: card.link,
-    front: <CashbackFront card={card} result={result} onChangeSpending={onChangeSpending} />,
+    front: <CashbackFront card={card} result={result} links={links} />,
     back: <Back rates={card.rates} notes={card.notes} sources={card.sources} />,
   };
 }
 
-function Breakdown({ rows, show, onChangeSpending }: { rows: Row[]; show: (n: number) => string; onChangeSpending: () => void }) {
+function Breakdown({ rows, show, links }: { rows: Row[]; show: (n: number) => string; links: React.ReactNode }) {
   return (
     <>
       <table className={styles.rows}>
@@ -140,7 +144,7 @@ function Breakdown({ rows, show, onChangeSpending }: { rows: Row[]; show: (n: nu
           ))}
         </tbody>
       </table>
-      <button className={styles.inline} onClick={onChangeSpending}>Change my spending</button>
+      {links}
     </>
   );
 }
@@ -153,11 +157,11 @@ interface MilesFrontProps {
   goal: Goal;
   onProgram: (id: ProgramId) => void;
   onGoal: (id: string) => void;
-  onChangeSpending: () => void;
+  links: React.ReactNode;
 }
 
 /** First page of a miles ticket: the answer. */
-function MilesFront({ card, result, rows, programId, goal, onProgram, onGoal, onChangeSpending }: MilesFrontProps) {
+function MilesFront({ card, result, rows, programId, goal, onProgram, onGoal, links }: MilesFrontProps) {
   const program = PROGRAMS[programId];
   const programIds = Object.keys(card.swaps) as ProgramId[];
   const swap = card.swaps[programId]!;
@@ -184,7 +188,7 @@ function MilesFront({ card, result, rows, programId, goal, onProgram, onGoal, on
       <div className={styles.main}>
         <p className={styles.spend}>Spend {million(spent)} a month, get</p>
         <p className={styles.number}><b>{whole(result.miles)}</b><span>{program.unit} a month</span></p>
-        <Breakdown rows={rows} show={whole} onChangeSpending={onChangeSpending} />
+        <Breakdown rows={rows} show={whole} links={links} />
         {result.bonusPoints > 0 && <p>Includes a monthly bonus of {result.bonusPoints.toLocaleString('en-US')} {card.pointName}.</p>}
         {programIds.length > 1 && (
           <fieldset className={styles.programs}>
@@ -239,7 +243,7 @@ function MilesFront({ card, result, rows, programId, goal, onProgram, onGoal, on
 }
 
 /** First page of a cashback ticket. */
-function CashbackFront({ card, result, onChangeSpending }: { card: CashbackCard; result: CashbackResult; onChangeSpending: () => void }) {
+function CashbackFront({ card, result, links }: { card: CashbackCard; result: CashbackResult; links: React.ReactNode }) {
   const spent = result.rows.reduce((sum, r) => sum + r.spent, 0);
   const full = Math.round((result.cashback / card.cap) * 100);
   const lost = result.beforeLimit - result.cashback;
@@ -248,7 +252,7 @@ function CashbackFront({ card, result, onChangeSpending }: { card: CashbackCard;
       <div className={styles.main}>
         <p className={styles.spend}>Spend {million(spent)} a month, get</p>
         <p className={styles.number} data-money><b>{rupiah(result.cashback)}</b><span>back a month</span></p>
-        <Breakdown rows={result.rows} show={rupiah} onChangeSpending={onChangeSpending} />
+        <Breakdown rows={result.rows} show={rupiah} links={links} />
       </div>
 
       <div className={styles.catch}><b>{card.catch.title}</b>{card.catch.detail}</div>

@@ -16,7 +16,7 @@ export default function Logo() {
       <g transform="rotate(7 52 37)">
       <g clipPath="url(#logo-ticket)">
       <rect x="-20" y="-20" width="140" height="45" fill="#ff7a5c"/>
-      <rect x="-20" y="25" width="140" height="100" fill="#f6f1e3"/>
+      <rect x="-20" y="25" width="140" height="100" fill="var(--logo-paper)"/>
       </g>
       </g>
       </g>

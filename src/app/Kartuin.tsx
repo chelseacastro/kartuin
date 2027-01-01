@@ -9,6 +9,7 @@ import Logo from './Logo';
 import Ribbon from './Ribbon';
 import { CATEGORIES, SPENDING } from './spending';
 import type { Category, Spending } from './spending';
+import ThemeButton from './ThemeButton';
 import Ticket from './Ticket';
 import Top from './Top';
 import { million } from './format';
@@ -83,7 +84,10 @@ export default function Kartuin({ today }: { today: string }) {
 function Home({ onPick }: { onPick: (hunt: Hunt) => void }) {
   return (
     <div className={styles.home}>
-      <p className={styles.brand}><Logo />kartu.in</p>
+      <div className={styles.top}>
+        <p className={styles.brand}><Logo />kartu.in</p>
+        <ThemeButton />
+      </div>
       <h1>Hello! What should your card earn you?</h1>
       <div className={styles.hunts}>
         <button onClick={() => onPick('miles')}>
