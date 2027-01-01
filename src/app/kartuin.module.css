@@ -13,12 +13,26 @@
 
 .brand { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; font-size: 22px; font-weight: 700; border-radius: 8px; }
 button.brand { cursor: pointer; }
+/* Pointing at the logo tilts it and pops the ticket out of the card. */
+.logo { overflow: visible; }
+.logo, .logoTicket { transition: transform .4s cubic-bezier(.3, 1.9, .5, 1); }
+.logoTicket { transform-box: fill-box; transform-origin: center; }
+.brand:is(:focus-visible, :active) .logo { transform: rotate(-7deg); }
+.brand:is(:focus-visible, :active) .logoTicket { transform: translate(3px, -14px) rotate(7deg); }
+@media (hover: hover) {
+  .brand:hover .logo { transform: rotate(-7deg); }
+  .brand:hover .logoTicket { transform: translate(3px, -14px) rotate(7deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand .logo, .brand .logoTicket, .brand:is(:hover, :focus-visible, :active) :is(.logo, .logoTicket) { transition: none; transform: none; }
+}
 .top { display: flex; justify-content: space-between; align-items: center; padding: 0 6px; }
 .change { min-height: 44px; border-radius: 8px; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
 
 /* Home */
 .home { width: 100%; max-width: 400px; margin: 0 auto; }
 .home h1 { margin: 28px 0 28px; font-size: 38px; font-weight: 700; line-height: 1.05; letter-spacing: -1px; text-wrap: balance; }
+.home .small { font-size: 13px; }
 .hunts { display: grid; gap: 16px; }
 .hunts button { position: relative; overflow: hidden; display: grid; align-content: start; grid-template-columns: 1fr; text-align: left; border-radius: 20px; background: var(--paper); color: var(--ink); padding: 0 20px 22px; cursor: pointer; }
 .hunts button:hover { background: #fffaf0; }

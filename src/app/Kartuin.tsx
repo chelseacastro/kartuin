@@ -83,7 +83,7 @@ function Home({ onPick }: { onPick: (hunt: Hunt) => void }) {
   return (
     <div className={styles.home}>
       <p className={styles.brand}><Logo />kartu.in</p>
-      <h1>Hello! What are you hunting?</h1>
+      <h1>Hello! What should your card earn you?</h1>
       <div className={styles.hunts}>
         <button onClick={() => onPick('miles')}>
           <span className={styles.huntArt}><Ribbon id="bca" /></span>

@@ -25,4 +25,4 @@ Motion: on the home screen, pointing at Miles or Cashback grows the card slightl
 
 Words: plain, sentence case, no em dashes, no all caps. Every number has a source on the page. Things without a bank or airline page behind them are left out.
 
-Logo: a teal credit card in front of a coral and cream boarding pass (chosen by Chelsea, 2027-01-01). Plain beside the name; on a black tile as the tab icon, so the cream shows on white tabs.
+Logo: a teal credit card in front of a coral and cream boarding pass (chosen by Chelsea, 2027-01-01). Plain beside the name; on a black tile as the tab icon, so the cream shows on white tabs. On hover it tilts and the ticket pops out of the card.
