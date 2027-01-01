@@ -21,7 +21,7 @@ It started as a cashback calculator for **Google Juara Vibe Coding Indonesia 202
 
 ## About the rates
 
-Most rates come from the banks' and airlines' own pages, read on 1 January 2027. Danamon's swap rates and expiry come from card reviewers, and the app says so. Each card links to its sources.
+Most rates come from the banks' and airlines' own pages, read on 1 January 2027. A few details come from card reviewers or a cardholder instead, and the app says which ones. Each card links to its sources.
 
 Banks change their rates, so check with yours before you plan around a number. kartu.in is a personal project and is not connected to any bank or airline. Card pictures and names belong to their owners.
 
