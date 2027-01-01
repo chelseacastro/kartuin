@@ -6,6 +6,8 @@
 
 Say what you're hunting, pick what you spend on, and swipe to the cards you're considering. kartu.in shows what each one gives you a month, the catch to watch for, and how long until a flight or a hotel stay. Turn the ticket over to see where the number comes from.
 
+**An example:** spend Rp10 million a month on groceries, eating out and online shopping, and aim for a one-way flight from Jakarta to Singapore. Mandiri Prioritas gets you there in about 7 months, BCA KrisFlyer Signature in about 14. Maybank Visa Platinum earns as many miles as Mandiri, but its points expire before you can swap them.
+
 It started as a cashback calculator for **Google Juara Vibe Coding Indonesia 2026**, where it was one of 8 weekly challenge winners. That version is in this repository's history.
 
 ![Before: one long page of sliders and cashback boxes. After: four short phone screens, from miles or cashback to a boarding pass with the answer](assets/before-after.png)
@@ -14,12 +16,18 @@ It started as a cashback calculator for **Google Juara Vibe Coding Indonesia 202
 
 - **Miles and hotel points:** BCA KrisFlyer Signature and Infinite, Maybank Visa Platinum, Mandiri Prioritas, Mandiri Marriott Bonvoy, UOB PRIVIMiles, CIMB Accor World and Platinum, Danamon JCB Precious
 - **Cashback:** HSBC Live+, UOB TMRW, DBS Live Fresh, OCBC Nyala Platinum
-- KrisFlyer, GarudaMiles, Marriott Bonvoy and ALL Accor
-- Rate changes on their start date, monthly and yearly limits, minimum spending, minimum swaps and expiring points
+- **Where the miles and points go:** KrisFlyer, GarudaMiles, Marriott Bonvoy and ALL Accor
+- **The small print, counted in the result:** rate changes on their start date, monthly bonuses, spending limits, minimum swaps and expiring points
 
-Rates were read from bank and airline pages on 1 January 2027, and each card links to its sources. Banks change their rates, so check with yours.
+## About the rates
+
+Most rates come from the banks' and airlines' own pages, read on 1 January 2027. Danamon's swap rates and expiry come from card reviewers, and the app says so. Each card links to its sources.
+
+Banks change their rates, so check with yours before you plan around a number. kartu.in is a personal project and is not connected to any bank or airline. Card pictures and names belong to their owners.
 
 ## Run it
+
+You need Node.js 22.18 or newer.
 
 ```bash
 npm install
