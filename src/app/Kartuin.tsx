@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import CardPicture from './CardPicture';
 import { CASHBACK_CARDS } from './cashback';
 import { CARDS, CHECKED } from './miles';
+import Logo from './Logo';
 import Ribbon from './Ribbon';
 import { CATEGORIES, SPENDING } from './spending';
 import type { Category, Spending } from './spending';
@@ -81,7 +82,7 @@ export default function Kartuin({ today }: { today: string }) {
 function Home({ onPick }: { onPick: (hunt: Hunt) => void }) {
   return (
     <div className={styles.home}>
-      <p className={styles.brand}>kartu.in</p>
+      <p className={styles.brand}><Logo />kartu.in</p>
       <h1>Hello! What are you hunting?</h1>
       <div className={styles.hunts}>
         <button onClick={() => onPick('miles')}>

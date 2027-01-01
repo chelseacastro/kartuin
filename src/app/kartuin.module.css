@@ -11,7 +11,7 @@
 .ribbon { display: block; width: 100%; }
 .small { margin-top: 20px; font-size: 15px; color: #b9b4a6; }
 
-.brand { display: inline-flex; align-items: center; min-height: 44px; font-size: 22px; font-weight: 700; border-radius: 8px; }
+.brand { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; font-size: 22px; font-weight: 700; border-radius: 8px; }
 button.brand { cursor: pointer; }
 .top { display: flex; justify-content: space-between; align-items: center; padding: 0 6px; }
 .change { min-height: 44px; border-radius: 8px; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
@@ -174,7 +174,7 @@ button.brand { cursor: pointer; }
 .go:disabled { background: #2c2f34; color: #c9c4b6; cursor: default; }
 
 .loading { align-self: center; width: 260px; margin-top: 30vh; text-align: center; }
-.loading b { font-size: 30px; }
+.loading b { display: flex; justify-content: center; align-items: center; gap: 10px; font-size: 30px; }
 .loading p { margin-top: 8px; color: #d9d4c6; }
 
 /* The phone layout on every screen, only further from the top on a big one. */
