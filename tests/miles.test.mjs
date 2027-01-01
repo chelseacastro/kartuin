@@ -19,6 +19,15 @@ test('BCA: the old rate disappears on the day of the change', () => {
   assert.notEqual(run('bca-signature', { everyday: M }, 'krisflyer', 0, '2027-01-04').milesBeforeChange, null);
   assert.equal(run('bca-signature', { everyday: M }, 'krisflyer', 0, '2027-01-05').milesBeforeChange, null);
 });
+test('BCA: bills do not count towards the bonus, overseas spending does and earns the same', () => {
+  for (const id of ['bca-signature', 'bca-infinite']) {
+    const bonus = spending => run(id, sorted(id, spending, 'krisflyer').amounts, 'krisflyer').bonusPoints;
+    assert.equal(bonus({ online: 19 * M, bills: 5 * M }), 0);
+    assert.equal(bonus({ online: 10 * M, overseas: 10 * M }), 1000);
+    const [home, abroad] = sorted(id, { online: M, overseas: M }, 'krisflyer').rows;
+    assert.equal(home.earned, abroad.earned);
+  }
+});
 test('BCA Infinite: Rp10 million is 714 miles', () =>
   assert.equal(Math.floor(run('bca-infinite', { everyday: 10 * M }, 'krisflyer').miles), 714));
 test('BCA: the extra miles start at Rp20 million, and Infinite doubles them at Rp50 million', () => {

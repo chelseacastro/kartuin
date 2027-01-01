@@ -141,7 +141,9 @@ const BCA_NOTICE: Source = {
 };
 const BCA_RULES: Source = { label: 'BCA reward rules', url: 'https://www.bca.co.id/id/Individu/produk/Reward-BCA' };
 const BCA_NOTES = [
-  'The monthly bonus is counted here. BCA does not say which spending counts towards it, so we leave bills out.',
+  "The monthly bonus is counted here. It runs per billing month, and payments that earn nothing don't count towards it.",
+  'Spending overseas earns the same rate.',
+  'The billing month, what counts towards the bonus and the overseas rate come from a cardholder, not from BCA.',
   'Electricity, water, gas, tax, BPJS, donations and cash advances earn nothing.',
 ];
 
